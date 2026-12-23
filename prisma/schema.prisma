@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  fullName        String
+  email           String           @unique
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  profile         UserProfile?
+  accounts        CreditAccount[]
+  payments        Payment[]
+  enquiries       CreditEnquiry[]
+  history         CreditHistory[]
+  recommendations Recommendation[]
+  activities      ActivityLog[]
+  documents       CreditDocument[]
+}
+
+model UserProfile {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  phone                String?
+  city                 String?
+  panMasked            String?
+  monthlyIncome        Float    @default(85000)
+  theme                String   @default("dark")
+  creditGoalScore      Int      @default(780)
+  notificationsEnabled Boolean  @default(true)
+  demoPopulated        Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CreditAccount {
+  id                 String    @id @default(cuid())
+  userId             String
+  name               String
+  lender             String
+  accountType        String    // CREDIT_CARD | PERSONAL_LOAN | AUTO_LOAN | HOME_LOAN | EDUCATION_LOAN | CONSUMER_LOAN
+  accountNumberLast4 String?
+  creditLimit        Float?
+  currentBalance     Float     @default(0)
+  originalAmount     Float?
+  emiAmount          Float?
+  interestRate       Float?
+  tenureMonths       Int?
+  dueDay             Int?
+  openedAt           DateTime
+  status             String    @default("ACTIVE") // ACTIVE | CLOSED
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments           Payment[]
+
+  @@index([userId])
+}
+
+model Payment {
+  id          String         @id @default(cuid())
+  userId      String
+  accountId   String?
+  accountName String
+  title       String
+  paymentType String         // CARD_BILL | EMI | EXTRA_PAYMENT
+  amount      Float
+  dueDate     DateTime
+  paidDate    DateTime?
+  status      String         @default("UPCOMING") // UPCOMING | ON_TIME | LATE | MISSED
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     CreditAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([dueDate])
+}
+
+model CreditEnquiry {
+  id              String   @id @default(cuid())
+  userId          String
+  lender          String
+  enquiryType     String   // CREDIT_CARD | PERSONAL_LOAN | AUTO_LOAN | HOME_LOAN | BNPL
+  amountRequested Float?
+  enquiryDate     DateTime
+  status          String   @default("HARD") // HARD | SOFT
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model CreditHistory {
+  id             String   @id @default(cuid())
+  userId         String
+  score          Int
+  utilizationPct Float
+  onTimeRate     Float
+  totalDebt      Float
+  eventTitle     String?
+  eventDelta     Int?
+  recordedAt     DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([recordedAt])
+}
+
+model Recommendation {
+  id           String    @id @default(cuid())
+  userId       String
+  ruleKey      String
+  category     String    // UTILIZATION | PAYMENT_HISTORY | CREDIT_AGE | CREDIT_MIX | ENQUIRIES
+  priority     String    // HIGH | MEDIUM | LOW
+  title        String
+  explanation  String
+  actionSteps  String    // JSON array of strings
+  impactLabel  String
+  targetMetric String?
+  status       String    @default("PENDING") // PENDING | COMPLETED | DISMISSED
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ruleKey])
+  @@index([userId])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   // PAYMENT | ACCOUNT | ENQUIRY | UTILIZATION | PROFILE | RECOMMENDATION
+  title       String
+  description String
+  meta        String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model CreditDocument {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  docType    String   // CREDIT_REPORT | NOC | STATEMENT | SALARY_SLIP | OTHER
+  fileName   String
+  fileSize   Int
+  mimeType   String
+  summary    String?
+  isDemo     Boolean  @default(false)
+  storedPath String?
+  uploadedAt DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
