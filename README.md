@@ -33,7 +33,6 @@
   <p>
     <a href="#overview">Overview</a> &nbsp;|&nbsp;
     <a href="#features">Features</a> &nbsp;|&nbsp;
-    <a href="#screenshots">Screenshots</a> &nbsp;|&nbsp;
     <a href="#tech-stack">Tech Stack</a> &nbsp;|&nbsp;
     <a href="#installation">Installation</a>
   </p>
@@ -78,18 +77,6 @@ The platform answers three practical questions for every user:
 | Credit Report Error Detection | Planned | Automated bureau-report discrepancy detection is not yet implemented; the app currently provides a synthetic demo report viewer and document vault. |
 | User Authentication | Implemented | Registration, login, logout, `bcryptjs` password hashing, signed `HttpOnly` JWT cookies via `jose`, and Edge middleware route protection. |
 | Dark and Light Themes | Implemented | Default dark obsidian glassmorphic theme with an optional crisp light theme persisted per user profile. |
-
----
-
-## Screenshots
-
-<p align="center">
-  <img src="./Homepage-img.png" alt="SureScore Landing Page and Dashboard Preview" width="880" />
-  <br />
-  <sub><em>Landing page featuring the SureScore hero section and interactive-style Credit Score Overview preview.</em></sub>
-</p>
-
-> Additional screenshots for `/dashboard`, `/analysis`, `/simulator`, `/payments`, and `/reports` can be added under `docs/` as the project is showcased.
 
 ---
 
