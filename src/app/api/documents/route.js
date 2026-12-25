@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 
@@ -52,13 +50,8 @@ export async function POST(request) {
         );
       }
 
-      const uploadsDir = path.join(process.cwd(), "uploads");
-      await mkdir(uploadsDir, { recursive: true });
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const filePath = path.join(uploadsDir, safeName);
-      const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(filePath, buffer);
-
+      // Serverless-safe: Netlify functions have a read-only filesystem outside /tmp,
+      // so demo uploads record metadata without writing binary files to disk.
       const doc = await prisma.creditDocument.create({
         data: {
           userId: session.userId,
@@ -69,9 +62,9 @@ export async function POST(request) {
           fileName: file.name,
           fileSize: file.size,
           mimeType: file.type,
-          summary: summary || "Uploaded supporting financial document.",
-          isDemo: false,
-          storedPath: safeName,
+          summary: summary || "Uploaded supporting financial document (demo metadata only).",
+          isDemo: true,
+          storedPath: null,
         },
       });
 
